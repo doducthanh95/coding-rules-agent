@@ -4,26 +4,27 @@ Bộ **Spec-Driven Development (SDD)**, **App UI/UX Design Pipeline**, **Clean A
 
 ---
 
-## 0. Quy trình Phát triển Phần mềm End-to-End (Spec → Design → Code → Verify)
+## 0. Quy trình Phát triển Phần mềm End-to-End (Yêu cầu → Phân tích → Design → Code → Test)
 
 ```mermaid
 flowchart LR
     S0["speckit-constitution<br/>(Nguyên tắc dự án)"] --> S1["speckit-specify<br/>(spec.md)"]
-    S1 --> S2["speckit-clarify / converge<br/>(Chốt edge cases)"]
+    S1 --> S2["speckit-clarify / converge<br/>(Chốt edge cases + Graph)"]
     S2 --> D1{"DESIGN.md<br/>đã tồn tại?"}
-    D1 -- "Chưa (Mode A)" --> D2["app-design-pipeline<br/>Dribbble ➔ DESIGN.md ➔ 6 Gates ➔ Stitch"]
-    D1 -- "Có rồi (Mode B Fast Path)" --> D3["app-design-pipeline<br/>Screen Budget ➔ 6 Gates ➔ Stitch"]
+    D1 -- "Chưa (Mode A)" --> D2["app-design-pipeline<br/>Dribbble ➔ Component Anatomy ➔ 8 Gates ➔ HTML/Stitch"]
+    D1 -- "Có rồi (Mode B Fast Path)" --> D3["app-design-pipeline<br/>Screen Budget ➔ 8 Gates ➔ Parity Gate"]
     D2 --> P1["speckit-plan + tasks<br/>(Contract + DESIGN.md)"]
     D3 --> P1
     P1 --> C1["speckit-implement<br/>(opus-coding-workflow + clean-arch-coding)"]
-    C1 --> V1["Verify<br/>(Unit Test + Lint + Real Device)"]
+    C1 --> V1["Verify<br/>(Unit Test + Lint + Real Device + Compliance)"]
 ```
 
-- **Spec (`speckit-*`):** Chuẩn hoá yêu cầu thành `spec.md` trước khi thiết kế hay viết code.
-- **Design (`app-design-pipeline`):** Chặn UI lộn xộn bằng 6 Quality Gates (`ui-ux-pro-max` + `mobile-design` + `stitch-ui-design`), tạo `DESIGN.md` và render màn hình qua **Stitch MCP** trước khi lập trình.
+- **Yêu cầu & Phân tích (`speckit-*` + `codebase-memory-mcp`):** Chuẩn hoá yêu cầu thành `spec.md`, làm rõ edge cases và khảo sát đồ thị mã nguồn trước khi thiết kế hay viết code.
+- **Design (`app-design-pipeline`):** Lấy mẫu màu định lượng (`PIL`), viết **Component Anatomy Spec 5 phần**, giữ nguyên hình học North Star (**North Star Geometry Precedence**), dựng prototype qua **Path 5A (HTML/CSS/SVG)** hoặc **Path 5B (Stitch `GEMINI_3_8_FLASH`)** và kiểm duyệt **6-Point Visual Parity Gate** trước khi lập trình.
 - **Code (`clean-arch-coding` + `opus-coding-workflow`):** Code từ trong ra ngoài (`Domain -> Data -> DI -> Presentation`), tuân thủ `UseCase <-> Presentation` hard boundary, `Util/` constants, và verify bằng lệnh build/test thật (kích hoạt `hoh-workflow` khi cần phân quyền Planner -> Dev -> QA).
 
-> 📖 **Xem hướng dẫn chi tiết từng bước & giải thích đầy đủ các thành phần tại:** [`docs/WORKFLOW_GUIDE.md`](docs/WORKFLOW_GUIDE.md)
+> 📖 **Tóm tắt E2E 5 giai đoạn & Exit Gates:** [`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md)  
+> 🧭 **Hướng dẫn chi tiết & Prompt mẫu từng bước:** [`docs/WORKFLOW_GUIDE.md`](docs/WORKFLOW_GUIDE.md)
 
 ---
 
@@ -170,6 +171,7 @@ coding-rules-agent/
 ├── plugin.json                              # Metadata plugin cho Antigravity
 ├── README.md                                # Tổng quan kiến trúc & hướng dẫn cài đặt
 ├── docs/
+│   ├── DEVELOPMENT_WORKFLOW.md              # Quy trình E2E: Yêu cầu -> Phân tích -> Design -> Code -> Test
 │   └── WORKFLOW_GUIDE.md                    # Hướng dẫn từng bước & giải thích chi tiết các thành phần
 ├── rules/
 │   └── AGENTS.md                            # Luật luôn bật (End-to-End SDD/Design + Clean Arch + English/IPA + HoH)
@@ -185,7 +187,7 @@ coding-rules-agent/
     ├── speckit-checklist/                   # Sinh checklist kiểm thử/review theo domain
     ├── speckit-implement/                   # Thực thi toàn bộ tasks theo plan
     ├── # ── UI/UX Design Pipeline ──
-    ├── app-design-pipeline/                 # Quy trình 6 bước: Spec -> Dribbble -> DESIGN.md -> 6 Gates -> Stitch -> Code
+    ├── app-design-pipeline/                 # Quy trình Design (Dribbble -> Component Anatomy -> 8 Gates -> Parity Gate)
     ├── ui-ux-pro-max/                       # Thư viện style, color palette, typography & UX audit
     ├── mobile-design/                       # Chuẩn thiết kế mobile iOS/Android & touch psychology
     ├── stitch-ui-design/                    # Hướng dẫn viết prompt chuẩn cho Google Stitch MCP

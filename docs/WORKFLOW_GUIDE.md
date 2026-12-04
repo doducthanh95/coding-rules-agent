@@ -1,6 +1,6 @@
 # Hướng dẫn chi tiết Quy trình Phát triển Phần mềm (Spec → Design → Code → Verify)
 
-Tài liệu này giải thích **từng bước sử dụng**, **vai trò của từng thành phần/skill**, và **ví dụ prompt thực tế** để vận hành trọn vẹn quy trình từ lúc có ý tưởng đến khi ra code sạch và được kiểm chứng.
+Tài liệu này giải thích **từng bước sử dụng**, **vai trò của từng thành phần/skill**, và **ví dụ prompt thực tế** để vận hành trọn vẹn quy trình từ lúc có ý tưởng đến khi ra code sạch và được kiểm chứng. *(Xem bản tổng hợp nhanh 5 giai đoạn & Exit Gates tại [`docs/DEVELOPMENT_WORKFLOW.md`](DEVELOPMENT_WORKFLOW.md).)*
 
 ---
 
@@ -13,8 +13,8 @@ flowchart TD
     S1 --> S2["3. speckit-clarify / speckit-converge<br/>(Làm rõ & chốt edge cases)"]
     S2 --> D0{"Đã có DESIGN.md<br/>ở root dự án?"}
 
-    D0 -- "Chưa (Mode A: Lần đầu)" --> DA["4A. app-design-pipeline (6 bước)<br/>Spec ➔ Dribbble ➔ DESIGN.md ➔ 6 Gates ➔ Stitch"]
-    D0 -- "Có rồi (Mode B: Fast Path)" --> DB["4B. app-design-pipeline (Rút gọn)<br/>Screen Budget ➔ 6 Gates ➔ Stitch"]
+    D0 -- "Chưa (Mode A: Lần đầu)" --> DA["4A. app-design-pipeline (6 bước)<br/>Spec ➔ Dribbble ➔ Component Anatomy ➔ 8 Gates ➔ HTML/Stitch"]
+    D0 -- "Có rồi (Mode B: Fast Path)" --> DB["4B. app-design-pipeline (Rút gọn)<br/>Screen Budget ➔ 8 Gates ➔ Parity Gate"]
 
     DA --> P1["5. speckit-plan<br/>(Lập plan.md từ spec.md + DESIGN.md)"]
     DB --> P1
@@ -29,7 +29,7 @@ flowchart TD
 | Giai đoạn | Skill / Rule tham gia | Đầu vào (Input) | Đầu ra (Artifact) | Cổng kiểm soát (Gate) |
 |---|---|---|---|---|
 | **1. Spec** | `speckit-constitution`, `speckit-specify`, `speckit-clarify`, `speckit-converge`, `speckit-checklist` | Mô tả ý tưởng tự nhiên | `.specify/memory/constitution.md`, `specs/<feature>/spec.md` | Spec không còn `[NEEDS CLARIFICATION]`, chốt edge cases |
-| **2. Design** | `app-design-pipeline`, `ui-ux-pro-max`, `mobile-design`, `stitch-ui-design`, `motion-design` | `spec.md` (hoặc `UI_SPEC_REQUIREMENTS.md`) | `DESIGN.md` (root + Motion Identity), Stitch Project + PNG screens đã duyệt | Đạt đủ **6 Design Quality Gates**, không cắt chữ (`...`), đúng layout Dribbble |
+| **2. Design** | `app-design-pipeline`, `ui-ux-pro-max`, `mobile-design`, `stitch-ui-design`, `motion-design` | `spec.md` (hoặc `UI_SPEC_REQUIREMENTS.md`) | `DESIGN.md` (Component Anatomy + Motion Identity), `PRODUCT.md`, Prototype HTML/Stitch | Đạt đủ **8 Quality Gates (North Star Geometry Precedence)** & **6-Point Visual Parity Gate** |
 | **3. Plan** | `speckit-plan`, `speckit-tasks`, `speckit-analyze` | `spec.md` + `DESIGN.md` + `constitution.md` | `plan.md`, `tasks.md`, `contracts/` | Nhất quán 100% giữa Spec, Design và Clean Architecture |
 | **4. Code** | `rules/AGENTS.md`, `opus-coding-workflow`, `clean-arch-coding`, `hoh-workflow` | `plan.md`, `tasks.md`, Stitch screens | Code theo 3 tầng (`Domain -> Data -> DI -> Presentation`) + `Util/` constants | Không rò rỉ logic vào UI, không DTO 1-1, không magic number |
 | **5. Verify** | `opus-coding-workflow` (hoặc `hoh-workflow` QA) | Code + Unit Tests | Log `flutter test` / `xcodebuild` / `./gradlew` exit code `0` | Pass 100% build, lint, headless `UseCase` test & real device |
@@ -114,10 +114,10 @@ Sau khi chốt `spec.md`, chạy thiết kế **trước khi lập `plan.md` và
 Agent sẽ tự kiểm tra root dự án:
 - **Nếu chưa có `DESIGN.md` (Mode A):**
   1. Agent rút gọn `spec.md` thành **Screen Budget** (phân tách Tab chính vs Modal room, 1 Hero block mỗi màn).
-  2. Agent tìm 3–5 link Dribbble phù hợp và **dừng lại chờ bạn chọn 1 mẫu ưng ý**.
-  3. Agent đọc ảnh/video mẫu bạn chọn → tạo `DESIGN.md` ở root (chứa Visual Tokens + Layout Architecture).
-  4. Agent áp dụng **6 Design Quality Gates** (cấm giữ khung card cũ chỉ đổi màu, title `<= 4` từ, nút 1 dòng không `...`, tab bar tối đa 4–5 mục, touch `>= 44pt`).
-  5. Agent gọi **Stitch MCP** tạo Design System & sinh từng màn hình, tải PNG về và tự soi lại bằng mắt trước khi trình bạn duyệt.
+  2. Agent tìm 3–5 link Dribbble phù hợp (hoặc nhận ảnh mẫu từ bạn) và **dừng lại chờ bạn chọn 1 mẫu ưng ý**.
+  3. Agent lấy mẫu hex bằng Python `PIL` và tạo `DESIGN.md` (kèm **Component Anatomy Spec 5 phần** + Motion Identity) + `PRODUCT.md`.
+  4. Agent áp dụng **8 Design Quality Gates** kèm **North Star Geometry Precedence** (cấm `impeccable` tự ý ghi đè bo góc/notch/chiều sâu của ảnh mẫu).
+  5. Agent dựng prototype qua **Path 5A (HTML/CSS/SVG + Headless Chrome)** hoặc **Path 5B (Stitch `GEMINI_3_8_FLASH` / Seed Web)** và đối chiếu **6-Point Visual Parity Gate** trước khi trình bạn duyệt.
 - **Nếu đã có `DESIGN.md` (Mode B Fast Path):**
   - Agent bỏ qua bước tìm Dribbble & tạo `DESIGN.md`, dùng luôn `stitch_project_id` và `stitch_design_system` đã khóa để sinh màn hình mới cho tính năng này.
 
@@ -152,7 +152,8 @@ Agent chỉ được phép báo hoàn thành khi đã chạy thật và có log 
 
 | Vấn đề | Nguyên nhân thường gặp | Cơ chế chặn trong bộ Rules/Skills |
 |---|---|---|
-| UI rối, nhiều chữ, nút bị cắt `...` | Đẩy thẳng spec dài vào prompt UI | `app-design-pipeline` (Screen Budget + 6 Quality Gates) |
+| UI rối, nhiều chữ, nút bị cắt `...` | Đẩy thẳng spec dài vào prompt UI | `app-design-pipeline` (Screen Budget + 8 Quality Gates) |
+| Prototype/Code chỉ đúng màu nhưng lệch style nút, progress, card | Gửi mô tả thiếu Component Anatomy vào Stitch MCP text-only hoặc ép `ROUND_TWELVE` / `Max 12pt Cap` | `app-design-pipeline` (**Component Anatomy + North Star Geometry Precedence + 6-Point Parity Gate**) |
 | Thêm feature mới bị lệch màu/font với app cũ | Quên dùng lại token cũ khi prompt UI | `app-design-pipeline` **Mode B Fast Path** (đọc `DESIGN.md` & khóa `stitch_design_system`) |
 | Đẻ thêm `DTO` giống hệt `Entity` | Tạo máy móc `UserDto` + `UserEntity` cho mọi API | `rules/AGENTS.md` Rule #4 (**Pragmatic Single Model**) |
 | Logic nghiệp vụ tràn vào `View` / `ViewModel` | Viết `if/else` check điều kiện, parse HTTP code ở UI | `rules/AGENTS.md` Rule #2 (**Hard Boundary & Headless Test**) |
