@@ -49,12 +49,12 @@ Before starting, check whether `DESIGN.md` and a Project UI Design System alread
      - Run a quick Python `PIL` pixel-sampling script on the local image to measure **exact hex stops** (canvas gradients, surface fills, borders/rims, ink hierarchy, semantic/chart accents) and verify contrast ratios — never guess colors by eye alone.
   2. **Ensure `PRODUCT.md` exists** at the project root (`impeccable/reference/init.md`) capturing `## Platform` (`ios` | `android` | `adaptive` | `web`), `## Surface Mode` (`Operate` | `Persuade` | `Read`), target audience, and product/copy constraints.
   3. **Author `DESIGN.md` around the 5 Universal Component Anatomy Axes:**
-     1. **Color & Surface Physics:** Canvas base/gradients, surface elevation tiers (flat / elevated / frosted glass / dark), ink hierarchy, and semantic status colors (`info`, `success`, `warning`, `danger`) for Light and/or Dark themes.
-     2. **Typography & Density:** Primary + numeric font families (with platform-native mappings such as Web/Google Fonts → `SF Pro`/`SF Mono` on iOS or `Roboto`/variable sans on Android), type scale (Display, Page Title, Section/Card Title, Body, Caption, `tabular-nums`), line-height, tracking, and visual density (`compact` / `balanced` / `airy`).
-     3. **Shape, Border & Elevation:** Corner radius system (sharp / subtle / soft / pill across outer containers, inner tiles, controls, badges), border/rim style (borderless / hairline / specular highlight), shadow model (flat / diffuse / hard offset), and any signature geometric silhouettes.
-     4. **Core Interactive & Data Primitives:** Exact anatomy for every primitive present in the reference (Buttons/CTAs & states, Inputs/Search/Filters, Cards/List Rows, Navigation Chrome, Charts/Progress/Gauges/Media, Icon stroke weight & Illustration style).
+     1. **Color & Surface Physics:** Canvas base/gradients, surface elevation tiers (flat / elevated / frosted glass / dark), ink hierarchy, and a **Semantic Color Role Palette** (`brand_primary`, `success`, `warning`, `danger`, `neutral_chrome`) across Light and/or Dark themes as first-class appearances (no lazy color inversion, no rainbow icon palettes or raw un-themed OS colors).
+     2. **Typography & Density:** Primary + numeric font families (with platform-native mappings such as Web/Google Fonts → `SF Pro`/`SF Mono` on iOS or `Roboto`/variable sans on Android), type scale (Display, Page Title, Section/Card Title, Body, Caption, `tabular-nums` reserved for data/metrics), line-height, tracking, and visual density (`compact` / `balanced` / `airy`).
+     3. **Shape, Border & Elevation:** Corner radius system (sharp / subtle / soft / pill across outer containers, inner tiles, controls, badges), border/rim style (borderless / hairline / specular highlight), directional shadow model (soft blur + offset, zero neon/zero-offset halos), and any signature geometric silhouettes.
+     4. **Core Interactive & Data Primitives:** Exact anatomy for every primitive present in the reference (Buttons/CTAs & states, Inputs/Search/Filters, Cards/List Rows, Navigation Chrome, Charts/Progress/Gauges/Media, unified Icon stroke weight via a single icon library, and Illustration style).
      5. **Negative Constraints (Anti-Hallucination List):** Explicitly list default framework or AI-generated chrome that does **not** belong in this product (e.g., extra top nav bars, search bars, decorative kickers, unrequested sidebars, or generic card-in-card nesting).
-  4. **Motion Identity (`motion-design`):** Define 1 Motion Personality, signature easing/spring curves, 3-tier duration scale (micro / transition / reveal), and OS reduce-motion handling.
+  4. **Motion Identity (`motion-design`):** Define 1 Motion Personality scaled to `PRODUCT.md`'s **Surface Mode** (`Operate` / `Read` favor precision and restraint; `Persuade` / `Experience` allow bolder expression), signature easing/spring curves, 3-tier duration scale (micro / transition / reveal), and OS reduce-motion handling.
 - **Output:** `DESIGN.md` & `PRODUCT.md`.
 
 ---
@@ -81,14 +81,14 @@ Before starting, check whether `DESIGN.md` and a Project UI Design System alread
 
 ---
 
-## Step 5: Enforce 3-Tier Quality Precedence
-Combine `ui-ux-pro-max`, `mobile-design`, `stitch-ui-design`, and `impeccable` (`craft-floor.md` + platform guide) using strict **3-tier precedence** so accessibility never breaks and craft heuristics never erase brand identity:
+## Step 5: Enforce 3-Tier Quality Precedence & No-Slop Guardrails
+Combine `ui-ux-pro-max`, `mobile-design`, `stitch-ui-design`, and `impeccable` (`craft-floor.md` + platform guide, reading `craft-floor.md` immediately before editing UI) using strict **3-tier precedence** so accessibility, native discipline, and anti-slop craft never break while brand identity stays intact:
 
-1. **Tier 1 — Hard Floor (Non-Negotiable Across Every App):**
-   - Platform hit targets (`>= 44×44pt` iOS / `>= 48×48dp` Android / accessible web targets) and `>= 4.5:1` body text contrast.
-   - Legible font floor (`>= 11pt` on mobile), Dynamic Type / browser zoom support, zero horizontal overflow or `...` truncation on primary CTA labels.
-   - Complete UI states (`Loading`, `Empty`, `Error` + Retry, `Content`) and OS Reduce Motion support (`accessibilityReduceMotion` / `prefers-reduced-motion`).
-   - Zero decorative uppercase eyebrow/kicker pills above headings.
+1. **Tier 1 — Hard Floor & No-Slop Guardrails (Non-Negotiable Across Every App):**
+   - **Accessibility & Touch:** Platform hit targets (`>= 44×44pt` iOS / `>= 48×48dp` Android / accessible web targets), `>= 4.5:1` body contrast (Light & Dark), `>= 11pt` mobile font floor, Dynamic Type / zoom support, `accessibilityLabel` / `accessibilityValue` on icon-only controls & charts, OS Reduce Motion (`accessibilityReduceMotion` / `prefers-reduced-motion`), and single-line zero-truncation CTAs.
+   - **Surface Anti-Slop (`craft-floor` Refuse List):** Zero unjustified nested cards, zero one-sided accent bars on rounded boxes, zero gradient text, zero zero-offset colored halos, zero emoji standing in for an icon library (use SF Symbols / Material Symbols / authored SVG uniformly), zero decorative placeholder sparklines/rings, and reserve monospace for code or `tabular-nums` data.
+   - **Color & Copy Discipline:** Enforce the 4-role semantic icon/badge palette + neutral chrome (no rainbow lists or raw `.blue`/`.red`/`.green`); keep UX copy 100% consumer-friendly (zero internal tech jargon like model names, codecs, crypto, or DB terms) and render real Empty/Error states instead of lazy `"— / —"` nil placeholders or uppercase eyebrow kicker pills.
+   - **Native Platform Conformance & Surface Mode:** Never ship "ported from a website" native screens (preserve system edge-swipe / predictive Back gestures, use virtualized lists `LazyVStack`/`LazyColumn`, decode thumbnails off main thread, handle keyboard/IME insets and tablet/landscape adaptivity), and scale visual restraint to `PRODUCT.md`'s **Surface Mode** (`Operate` / `Read` prioritize clarity over flashy effects).
 2. **Tier 2 — Committed Visual World (North Star & Design System Precedence):**
    - Every visual decision locked in `DESIGN.md` and the Project UI Design System (radii, card silhouettes, glass/pastel/brutalist surfaces, custom chart geometry, button speculars) takes precedence over generic defaults. **Never** overwrite committed design geometry with arbitrary rules (e.g., generic `12pt` radius caps or flattening layered surfaces).
 3. **Tier 3 — Default Craft Heuristics:**
@@ -125,8 +125,8 @@ Inspect every rendered prototype screenshot side-by-side with the North Star Ref
 1. **Compose from Design System:** Implement feature UI views strictly using the tokens and components from **Step 4**, keeping `Domain/`, `Data/`, and `ViewModel/`/`Coordinator` business logic untouched.
 2. **Apply Motion (`motion-design`):** Wire transitions and micro-interactions from `DESIGN.md`, gated by OS reduce-motion settings.
 3. **Live Visual & Craft Verification:**
-   - **Native (`ios` / `android` / `flutter`):** Build, install, and launch on Simulator/Emulator or physical device (`xcrun simctl`, `xcrun devicectl`, `adb`). Wait for cold launch settle, capture screenshots for **every screen**, and inspect via `read_file` (checking system bar/notch clearance, chart orientation, Light/Dark themes, and Dynamic Type). Then run `/impeccable audit`, `/impeccable harden`, and `/impeccable polish` (**respecting Tier 2: Committed Visual World**).
-   - **Web:** Run `impeccable detect` / `/impeccable audit` + `/impeccable polish` and verify rendered screenshots across desktop, tablet, and mobile breakpoints.
+   - **Native (`ios` / `android` / `flutter`):** Build, install, and launch on Simulator/Emulator or physical device (`xcrun simctl`, `xcrun devicectl`, `adb`). Wait for cold launch settle, capture screenshots for **every screen** across **both Light & Dark Mode** (e.g., `xcrun simctl ui <udid> appearance dark`) and **Large Dynamic Type / Font Scale** (`AX1+`), and inspect via `read_file` (checking system bar/notch clearance, chart orientation, zero clipping, and VoiceOver/TalkBack labels). Then run `/impeccable audit`, `/impeccable harden`, and `/impeccable polish` (**respecting Tier 2: Committed Visual World**).
+   - **Web:** Run `impeccable detect` / `/impeccable audit` + `/impeccable polish` and verify rendered screenshots across desktop, tablet, and mobile breakpoints (plus Light/Dark & `prefers-reduced-motion`).
 
 ---
 
@@ -135,7 +135,8 @@ Inspect every rendered prototype screenshot side-by-side with the North Star Ref
 - **DO NOT** guess hex colors by eye or summarize a visual reference with colors alone — measure tokens and specify all 5 Anatomy Axes.
 - **DO NOT** hardcode `roundness: "ROUND_TWELVE"` or weak/lite generator models when using text-only AI UI tools on custom designs.
 - **DO NOT** let generic craft caps or framework defaults silently strip away the committed visual world's radii, silhouettes, or depth.
-- **DO NOT** sign off any Design System catalog, prototype, or native build without inspecting real rendered screenshots via `read_file`.
+- **DO NOT** ship AI UI slop: nested card clutter, one-sided accent bars, rainbow/raw system colors, emoji icons, tech jargon in UX copy, `"— / —"` nil placeholders, or web-ported controls on native screens.
+- **DO NOT** sign off any Design System catalog, prototype, or native build without inspecting real Light/Dark & scaled-font screenshots via `read_file`.
 
 ---
 

@@ -120,7 +120,7 @@ Agent sẽ tự kiểm tra root dự án:
   2. Agent tìm 3–5 hướng Visual Reference (Dribbble/Mobbin/Behance hoặc nhận ảnh mẫu từ bạn) và **chờ bạn chọn 1 North Star Reference**.
   3. Agent lấy mẫu màu định lượng (`PIL`) và tạo `DESIGN.md` (kèm **5 Trục Component Anatomy** + Motion Identity) + `PRODUCT.md`.
   4. Agent **xây dựng Project UI Design System** (Design Tokens + Reusable Component Library + Styleguide Preview) và trình bạn duyệt **1 lần** trước khi ghép màn hình.
-  5. Agent áp dụng **3-Tier Quality Precedence** (Tier 1 Accessibility Floor, Tier 2 Committed Visual World không bị ghi đè, Tier 3 Craft Heuristics).
+  5. Agent áp dụng **3-Tier Quality Precedence & 6 No-Slop Guardrails** (Tier 1 Accessibility + chống nested card/vạch trái/cầu vồng/emoji/tech jargon/`"— / —"`/web-ported native; Tier 2 Committed Visual World không bị ghi đè; Tier 3 Craft Heuristics).
   6. Agent dựng prototype qua **Path 6A (HTML/CSS/SVG + Headless Browser)**, **Path 6B (Stitch `GEMINI_3_8_FLASH` / Seed Web)** hoặc **Path 6C (Figma/Native)** và đối chiếu **6-Point Visual Parity Gate** trước khi trình bạn duyệt.
 - **Nếu đã có `DESIGN.md` & Design System (Mode B Fast Path):**
   - Agent bỏ qua bước tìm mẫu & dựng lại UI Kit, dùng luôn Tokens/Components (và `stitch_design_system` nếu dùng Stitch) để thiết kế màn mới.
@@ -159,7 +159,8 @@ Agent chỉ được phép báo hoàn thành khi đã chạy thật và có log 
 | Vấn đề | Nguyên nhân thường gặp | Cơ chế chặn trong bộ Rules/Skills |
 |---|---|---|
 | UI rối, nhiều chữ, nút bị cắt `...` | Đẩy thẳng spec dài vào prompt UI | `app-design-pipeline` (Screen Budget + 8 Quality Gates) |
-| Prototype/Code chỉ đúng màu nhưng lệch style nút, progress, card | Gửi mô tả thiếu Component Anatomy vào Stitch MCP text-only hoặc ép `ROUND_TWELVE` / `Max 12pt Cap` | `app-design-pipeline` (**Component Anatomy + North Star Geometry Precedence + 6-Point Parity Gate**) |
+| Prototype/Code chỉ đúng màu nhưng lệch style nút, progress, card | Gửi mô tả thiếu Component Anatomy vào Stitch MCP text-only hoặc ép `ROUND_TWELVE` / `Max 12pt Cap` | `app-design-pipeline` (**Component Anatomy + Project UI Design System + 3-Tier Precedence + 6-Point Parity Gate**) |
+| UI mắc lỗi AI slop (cầu vồng, jargon kỹ thuật, `"— / —"`, mất Dark Mode/AX1+) | Thiếu No-Slop guardrails trước bước code & không test Dark Mode / Dynamic Type | `app-design-pipeline` (**Bước 5 No-Slop Guardrails + Bước 7 Light/Dark & AX1+ Screenshot Check**) |
 | Thêm feature mới bị lệch màu/font với app cũ | Quên dùng lại token cũ khi prompt UI | `app-design-pipeline` **Mode B Fast Path** (đọc `DESIGN.md` & khóa `stitch_design_system`) |
 | Đẻ thêm `DTO` giống hệt `Entity` | Tạo máy móc `UserDto` + `UserEntity` cho mọi API | `rules/AGENTS.md` Rule #4 (**Pragmatic Single Model**) |
 | Logic nghiệp vụ tràn vào `View` / `ViewModel` | Viết `if/else` check điều kiện, parse HTTP code ở UI | `rules/AGENTS.md` Rule #2 (**Hard Boundary & Headless Test**) |

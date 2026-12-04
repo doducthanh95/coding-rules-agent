@@ -63,8 +63,12 @@ flowchart LR
    - **Design Tokens (`Theme/` / `Util/`):** Tập trung toàn bộ tokens màu, font, spacing, radius, border/shadow, motion constants — không hardcode hex hay magic number trong màn hình tính năng.
    - **Reusable Component Library (`Shared/UI/` / `design_system/components/`):** Code trước bộ component lõi của dự án (Surface/Card, Button variants + states, Inputs/Chips/Badges, Navigation Chrome, Data Viz/Progress và Standard Feedback States: Skeleton, Empty, Error + Retry).
    - **Design System Catalog / Styleguide Gate:** Render bảng UI Kit tổng hợp (HTML Catalog, Storybook, SwiftUI/Compose/Flutter Widget Preview), đối chiếu bằng mắt với ảnh mẫu (`read_file`) và **duyệt 1 lần** trước khi ghép thành màn hình hoàn chỉnh.
-5. **Bước 5 — Mô hình Phân tầng Chất lượng 3 Cấp (3-Tier Quality Precedence):**
-   - **Tầng 1 — Hard Floor (Bất biến trên mọi app):** Hit target chuẩn OS, tương phản `>= 4.5:1`, cỡ chữ dễ đọc, CTA 1 dòng không cắt `...`, Dynamic Type/Zoom, Reduce Motion, đủ trạng thái `Loading / Empty / Error / Content`, không đặt pill/kicker viết hoa phía trên tiêu đề chính.
+5. **Bước 5 — Mô hình Phân tầng Chất lượng 3 Cấp & No-Slop Guardrails:**
+   - **Tầng 1 — Hard Floor & No-Slop (Bất biến trên mọi app):**
+     - *Accessibility & Touch:* Hit target chuẩn OS (`>= 44×44pt` iOS / `48×48dp` Android), tương phản `>= 4.5:1` cả Light & Dark, cỡ chữ `>= 11pt` (mobile), Dynamic Type/Zoom, `accessibilityLabel`/`Value` trên nút icon & biểu đồ, Reduce Motion, CTA 1 dòng không cắt `...`.
+     - *Surface Anti-Slop (`craft-floor`):* Cấm nested cards vô lý, vạch màu 1 bên cạnh trái, gradient text, halo phát sáng không offset, dùng emoji thay bộ icon (phải thống nhất SF/Material Symbols/SVG), biểu đồ trang trí rỗng, hoặc monospace làm màu mè.
+     - *Color & Copy Discipline:* Khóa bảng màu icon/badge theo **4 vai trò ngữ nghĩa** (Brand / Success / Warning / Danger + Ink trung tính, cấm cầu vồng & màu hệ thống thô); UX copy thuần người dùng (cấm lộ tên model/codec/crypto/DB); cấm placeholder `"— / —"` khi `nil` và cấm eyebrow kicker pill viết hoa trên heading.
+     - *Native Conformance & Surface Mode:* Không "ported from a website" trên native (giữ edge-swipe/predictive Back, dùng `LazyVStack`/`LazyColumn`, decode thumbnail ngoài main thread, xử lý keyboard/tablet); điều tiết độ tiết chế theo `Surface Mode` (`Operate` / `Read` ưu tiên rõ ràng ổn định).
    - **Tầng 2 — Committed Visual World (Ưu tiên Reference & Design System):** Hình học, bán kính bo góc, bề mặt và cá tính thị giác đã chốt trong `DESIGN.md` / Design System **không bao giờ bị ghi đè** bởi thói quen tối giản hay giới hạn bo góc mặc định.
    - **Tầng 3 — Default Craft Heuristics:** Chỉ áp dụng để bổ sung các trục mà Reference/Brand chưa quy định.
 6. **Bước 6 — Prototype đa màn hình & Cổng Đối chiếu 6 Điểm (Tool-Agnostic):**
@@ -114,10 +118,11 @@ flowchart LR
 
 ---
 
-## Anti-Drift Checklist (Nguyên tắc Chống Lệch Phổ quát)
+## Anti-Drift & No-Slop Checklist (Nguyên tắc Chống Lệch Phổ quát)
 
 - **Không** code màn hình tính năng rời rạc trước khi trích xuất `DESIGN.md` và khóa **Project UI Design System** (Tokens + Component Kit).
 - **Không** đoán màu bằng mắt hoặc gửi mô tả ngắn chỉ có màu cho AI UI generator thuần text — phải đo pixel và đặc tả đủ 5 trục Component Anatomy.
 - **Không** hardcode bán kính bo góc hay model generator yếu khi sinh UI bằng AI tool.
 - **Không** để các rule tối giản/craft mặc định ghi đè lên hình học, bo góc hay vật liệu bề mặt đã cam kết của North Star Reference.
-- **Không** duyệt Design System, Prototype hay bản Build khi chưa soi ảnh render thực tế bằng `read_file` (kiểm tra SVG selector, chiều cung/biểu đồ, vùng an toàn hệ thống và responsive breakpoints).
+- **Không** sinh UI slop: nested card lồng nhau, vạch màu 1 cạnh trái, icon cầu vồng/màu hệ thống thô, emoji thay icon, lộ jargon kỹ thuật lên UX copy, placeholder `"— / —"` khi `nil`, hay UI kiểu web ép vào native.
+- **Không** duyệt Design System, Prototype hay bản Build khi chưa soi ảnh render thực tế cả **Light/Dark Mode & cỡ chữ lớn** bằng `read_file`.
