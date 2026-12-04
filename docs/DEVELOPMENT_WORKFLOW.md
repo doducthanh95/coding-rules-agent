@@ -1,13 +1,13 @@
 # Quy trình Phát triển Phần mềm Đầu-Cuối (E2E Engineering Playbook)
 
-Tài liệu tổng hợp quy trình phát triển chuẩn đang áp dụng xuyên suốt trên **Flutter, Android và iOS**: từ tiếp nhận **Yêu cầu → Phân tích → Design → Code → Test & Phát hành**, kết hợp **Spec Kit**, **Codebase Knowledge Graph**, **App Design Pipeline**, **Clean Architecture 3 lớp**, **Opus / HoH Workflow** và kiểm thử thực chứng trên **Simulator + Thiết bị thật**.
+Tài liệu tổng hợp quy trình phát triển chuẩn áp dụng chung cho **mọi loại sản phẩm** trên **Mobile (iOS, Android, Flutter) và Web/SaaS**: từ tiếp nhận **Yêu cầu → Phân tích → Design & Design System → Code → Test & Phát hành**.
 
 ```mermaid
 flowchart LR
     R["1. Yêu cầu & Hiến chương<br/>(constitution + spec.md)"] --> A["2. Phân tích & Lập kế hoạch<br/>(clarify + graph + plan + tasks)"]
-    A --> D["3. Thiết kế UI/UX & Prototype<br/>(Dribbble + Anatomy + 6-Point Gate)"]
+    A --> D["3. Design & UI Design System<br/>(Reference ➔ Anatomy ➔ UI Kit ➔ Parity Gate)"]
     D --> C["4. Lập trình & Kiến trúc<br/>(Clean Arch 3 lớp + HoH)"]
-    C --> T["5. Kiểm thử, Audit & Phát hành<br/>(Unit Test + Device + Compliance)"]
+    C --> T["5. Kiểm thử, Audit & Phát hành<br/>(Unit Test + Real Device/Web + Compliance)"]
     T -- "Lỗi / Lệch Parity" --> A
 ```
 
@@ -18,7 +18,7 @@ flowchart LR
 - **Công cụ / Lệnh:** `/speckit-constitution`, `/speckit-specify`
 - **Đầu ra chính:** `.specify/memory/constitution.md` và `specs/<id>/spec.md`
 - **Hoạt động cốt lõi:**
-  1. **Khóa Hiến chương dự án (`constitution.md`):** Chốt các nguyên tắc bất biến ngay từ đầu (ví dụ: *Local-First & Privacy-First*, *Clean Architecture 3 lớp*, *No Hardcoded Magic Constants*, *Headless Unit Test Floor*, ranh giới AI hỗ trợ vs quyết định người dùng).
+  1. **Khóa Hiến chương dự án (`constitution.md`):** Chốt các nguyên tắc bất biến ngay từ đầu (kiến trúc, bảo mật/quyền riêng tư, *No Hardcoded Magic Constants*, chuẩn kiểm thử và giới hạn tài nguyên theo nền tảng).
   2. **Đặc tả yêu cầu (`spec.md`):** Chuyển mô tả tự nhiên thành User Stories, tiêu chí nghiệm thu đo đếm được, luồng biên (edge cases) và phạm vi không làm (out-of-scope) để làm hợp đồng nghiệp vụ duy nhất.
 
 ---
@@ -38,28 +38,39 @@ flowchart LR
 
 ---
 
-## Giai đoạn 3: Thiết kế UI/UX & Prototype (`app-design-pipeline`)
+## Giai đoạn 3: Thiết kế UI/UX, UI Design System & Prototype (`app-design-pipeline`)
 
-> **Hai chế độ thực thi:** **Mode A** (dự án mới chưa có `DESIGN.md`: chạy đủ 6 bước) và **Mode B Fast Path** (đã có `DESIGN.md`: bỏ qua bước chọn Dribbble, dùng lại hệ thống thiết kế đã khóa).
+> **3 Chế độ thực thi (Execution Modes):**
+> - **Mode A — New Visual Identity:** Dự án mới chưa có `DESIGN.md` → chạy đủ 7 bước để tạo bản sắc hình ảnh và **Project UI Design System**.
+> - **Mode B — Incremental Fast Path:** Đã có `DESIGN.md` & **Project UI Design System** → bỏ qua bước chọn mẫu, phân tích lại và dựng lại UI Kit (chỉ mở rộng Design System nếu phát sinh component hoàn toàn mới).
+> - **Mode C — Existing Design System / Figma Handoff:** Đã có Figma hoặc thư viện UI nội bộ → nạp thẳng tokens/components vào `DESIGN.md` + `PRODUCT.md`, kiểm chứng rồi chuyển sang Prototype/Handoff.
 
-1. **Screen Budget (`Spec → Screen Budget`):** Phân loại màn Tab chính (tối đa 4–5 tab) vs màn Modal/Immersive; mỗi màn chỉ giữ **1 Hero Focal Block** (35–45% khung nhìn), đẩy chi tiết phụ vào chip 1 dòng hoặc Bottom Sheet (*Progressive Disclosure*).
-2. **Chọn North Star Reference:** Tìm/nhận 1 ảnh hoặc video Dribbble chuẩn để khóa phong cách thị giác.
-3. **Lấy mẫu pixel định lượng & Component Anatomy (`DESIGN.md` + `PRODUCT.md`):**
-   - Dùng script Python (`PIL`) lấy **chính xác mã hex & gradient stops** từ ảnh gốc (không đoán bằng mắt).
-   - Viết **Component Anatomy Spec 5 phần** trong `DESIGN.md`:
-     1. *Card Silhouette & Layering:* bán kính bo góc (`18–28pt`), notch/tai thư mục, lớp kính xếp chồng, viền trắng `1px–1.5px`, shadow.
-     2. *Buttons & Controls:* hình dáng (`Capsule`/`Circle`/squircle), chiều cao (`38–54pt`), hướng gradient, viền specular, độ dày nét icon.
-     3. *Progress Bars, Rings & Gauges:* độ dày track, đầu bo tròn, góc mở cung tròn (ví dụ `204°`), tách đoạn đa màu, nút `%` nổi, sọc chéo hatch.
-     4. *Charts & Editorial Illustrations:* bo góc cột, scrim chuyển sắc sau chữ overlay, vị trí minh họa.
-     5. *Anti-Hallucination Exclusions:* ghi rõ những thành phần **cấm tự bịa thêm** (ví dụ: không tự thêm Top App Bar kiểu web hay Search Bar nếu ảnh mẫu không có).
-4. **8 Cổng Chất lượng & Quyền Ưu tiên Hình học (`North Star Geometry Precedence`):**
-   - `impeccable` Craft Floor chỉ khóa **tính năng & khả năng tiếp cận** (`>= 44×44pt` touch target, `>= 11pt` font floor, contrast `>= 4.5:1`, Dynamic Type, Reduce Motion, đầy đủ Loading/Error/Empty, cấm eyebrow kicker pill).
-   - **Cấm tuyệt đối** dùng rule tối giản (như ép `Max 12pt Cap`) để xóa bo góc lớn, tai thư mục hay chiều sâu kính/3D của North Star Reference.
-5. **Dựng Prototype (2 luồng):**
-   - **Path 5A — HTML/CSS/SVG + Headless Chrome:** Dùng khi ảnh mẫu có hình học tùy biến/biểu đồ đặc thù; xuất PNG kiểm tra trước khi duyệt.
-   - **Path 5B — Google Stitch:** Seed ảnh trực tiếp trên `stitch.withgoogle.com` để giữ hình học `>90%`, hoặc khi gọi Stitch MCP thuần text thì **không hardcode `ROUND_TWELVE`**, dùng `GEMINI_3_8_FLASH` và upload full `DESIGN.md` kèm Component Anatomy.
-6. **Bước 5.5 — Cổng Đối chiếu Thị giác 6 Điểm (6-Point Visual Parity Gate):** Đọc song song ảnh render và ảnh Dribbble gốc bằng `read_file` trên 6 tiêu chí (*Palette, Card Silhouette & Zero Hallucinated Chrome, Button/Icon Surface, Progress/Gauge Anatomy, Typography & Zero SVG Overlap, Safe Area/Viewport Fit*). Lệch bất kỳ điểm nào bắt buộc sửa và render lại.
-7. **Prototype Native Độc lập (tùy chọn):** Khi cần trải nghiệm cảm giác chạm thực tế trước khi đưa vào app chính, dựng target SwiftUI/Compose độc lập (lưu build ở thư mục tạm, không làm bẩn repo chính) và chạy thử trên Simulator/thiết bị thật.
+1. **Bước 1 — Screen Budget (`Spec → Screen Budget`):**
+   - Phân loại theo **App Archetype & Form Factor**: kiểu điều hướng (*Bottom Tab/Dock* trên Mobile, *Rail/Split View* trên Tablet, *Sidebar/Top Nav* trên Web/Desktop, *Full-Screen Immersive*) và bố cục màn (*Dashboard/Overview*, *Catalog/Feed/List*, *Workspace/Chat/Editor*, *Linear Form/Checkout*).
+   - Áp dụng *Progressive Disclosure* cho chi tiết phụ và thay dữ liệu kỹ thuật bằng dữ liệu mẫu ngắn gọn.
+2. **Bước 2 — Chọn Visual Reference *(Human-in-the-loop)*:**
+   - Nhận mẫu chuẩn từ người dùng (Dribbble shot/video, Mobbin, Behance, Figma, screenshot, Brand Deck) hoặc tìm 3–5 hướng phù hợp; nếu chưa có mẫu ngoài, đề xuất 2–3 hướng thẩm mỹ dựa trên `PRODUCT.md`. Chờ user duyệt **1 North Star Reference**.
+3. **Bước 3 — Phân tích định lượng & 5 Trục Component Anatomy (`DESIGN.md` + `PRODUCT.md`):**
+   - Lấy mẫu pixel định lượng (script Python `PIL`) trên ảnh/keyframe để đo chính xác mã màu, gradient stops và độ tương phản — tuyệt đối không đoán màu bằng mắt.
+   - Ghi vào `DESIGN.md` theo **5 Trục Trừu tượng Phổ quát** (áp dụng cho mọi domain/style):
+     1. *Color & Surface Physics:* Nền, tầng bề mặt (flat / elevated / glass / dark), phân cấp ink, màu semantic (`info / success / warning / danger`).
+     2. *Typography & Density:* Bộ font + mapping theo nền tảng, thang chữ + `tabular-nums`, mật độ hiển thị (`compact / balanced / airy`).
+     3. *Shape, Border & Elevation:* Hệ thống bo góc, kiểu viền, bóng đổ và hình thái đặc thù *(nếu có)*.
+     4. *Core Interactive & Data Primitives:* Giải phẫu các component thực sự có trong app (Buttons/CTAs & states, Inputs/Filters, Cards/Rows, Navigation, Charts/Progress/Media, Icon & Illustration style).
+     5. *Negative Constraints (Anti-Hallucination):* Danh sách thành phần mặc định của framework/AI **cấm tự bịa thêm** nếu thiết kế mẫu không có.
+   - Kèm **Motion Identity (`motion-design`)**: Personality, easing/spring curves, 3-tier duration và xử lý reduce-motion.
+4. **Bước 4 — Xây dựng Project UI Design System *(Từ phân tích mẫu → UI Kit tái sử dụng)*:**
+   - **Design Tokens (`Theme/` / `Util/`):** Tập trung toàn bộ tokens màu, font, spacing, radius, border/shadow, motion constants — không hardcode hex hay magic number trong màn hình tính năng.
+   - **Reusable Component Library (`Shared/UI/` / `design_system/components/`):** Code trước bộ component lõi của dự án (Surface/Card, Button variants + states, Inputs/Chips/Badges, Navigation Chrome, Data Viz/Progress và Standard Feedback States: Skeleton, Empty, Error + Retry).
+   - **Design System Catalog / Styleguide Gate:** Render bảng UI Kit tổng hợp (HTML Catalog, Storybook, SwiftUI/Compose/Flutter Widget Preview), đối chiếu bằng mắt với ảnh mẫu (`read_file`) và **duyệt 1 lần** trước khi ghép thành màn hình hoàn chỉnh.
+5. **Bước 5 — Mô hình Phân tầng Chất lượng 3 Cấp (3-Tier Quality Precedence):**
+   - **Tầng 1 — Hard Floor (Bất biến trên mọi app):** Hit target chuẩn OS, tương phản `>= 4.5:1`, cỡ chữ dễ đọc, CTA 1 dòng không cắt `...`, Dynamic Type/Zoom, Reduce Motion, đủ trạng thái `Loading / Empty / Error / Content`, không đặt pill/kicker viết hoa phía trên tiêu đề chính.
+   - **Tầng 2 — Committed Visual World (Ưu tiên Reference & Design System):** Hình học, bán kính bo góc, bề mặt và cá tính thị giác đã chốt trong `DESIGN.md` / Design System **không bao giờ bị ghi đè** bởi thói quen tối giản hay giới hạn bo góc mặc định.
+   - **Tầng 3 — Default Craft Heuristics:** Chỉ áp dụng để bổ sung các trục mà Reference/Brand chưa quy định.
+6. **Bước 6 — Prototype đa màn hình & Cổng Đối chiếu 6 Điểm (Tool-Agnostic):**
+   - Dựng prototype trực tiếp trên **Design System của Bước 4** theo công cụ phù hợp: **Path 6A** (*HTML/CSS/SVG + Headless Browser* cho hình học/biểu đồ tùy biến), **Path 6B** (*Stitch Web Image-to-UI Seed* hoặc *Stitch MCP* với `roundness` động, model mạnh và full `DESIGN.md`), hoặc **Path 6C** (*Figma / Native Isolated Preview*).
+   - **Bước 6.5 — 6-Point Visual Parity Gate:** So song song ảnh render với North Star Reference bằng `read_file` trên 6 tiêu chí (*Color & Surface Fidelity; Layout, Proportions & Negative Constraints; Controls, Icons & Illustrations; Data Viz & Custom Primitives; Typography Scale & Zero Defects; Viewport, Safe Area & Responsive Fit*).
+7. **Bước 7 — Handoff Production & Kiểm chứng Sống:** Lắp ghép màn hình từ **Design System Bước 4** (giữ nguyên `Domain/`, `Data/`, `ViewModel/`), chạy kiểm tra trực quan trên thiết bị/trình duyệt thật trước khi chạy polish (`impeccable`) tôn trọng **Tầng 2**.
 
 ---
 
@@ -83,11 +94,11 @@ flowchart LR
 - **Nguyên tắc Evidence-Based Verification (Zero Trust):** Chỉ công nhận **PASSED** khi có log chạy lệnh thật trả về exit code `0`. Thiếu bằng chứng thực thi mặc định coi là chưa đạt.
 - **Chuỗi kiểm chứng bắt buộc:**
   1. **Headless Unit Tests:** Test toàn bộ `UseCase` bằng Fake Repository (`XCTest` / `flutter test` / `JUnit`).
-  2. **Static Analysis & Build thật:** Chạy `swiftlint` / `dart analyze` / `ktlint` và `xcodebuild` / `flutter build`.
-  3. **Kiểm thử Giao diện Thực tế (Simulator & Thiết bị thật):**
-     - Cài đặt & chạy trực tiếp trên Simulator (`xcrun simctl install` / `launch`) và thiết bị vật lý (`xcrun devicectl device install app` / `process launch`).
-     - Chụp màn hình từng màn (`xcrun simctl io booted screenshot`) sau khi đợi cold launch ổn định, đọc ảnh bằng `read_file` để xác minh: không đè Dynamic Island / Notch / Home Indicator, cung tròn biểu đồ đúng chiều, không cắt chữ `...`, Light/Dark Mode, Dynamic Type (AX1+) và `accessibilityReduceMotion`.
-  4. **Impeccable Polish & App Store Compliance:** Chạy `/impeccable audit`, `/impeccable harden`, `/impeccable polish` (tôn trọng *North Star Geometry Precedence*) và rà soát qua `app-store-compliance` (`PrivacyInfo.xcprivacy`, Entitlements, Accessibility, Export Compliance, Metadata).
+  2. **Static Analysis & Build thật:** Chạy `swiftlint` / `dart analyze` / `ktlint` và `xcodebuild` / `flutter build` / web build.
+  3. **Kiểm thử Giao diện Thực tế (Mobile & Web):**
+     - **Mobile:** Cài đặt & chạy trên Simulator/Emulator và thiết bị thật (`simctl`, `devicectl`, `adb`), chụp màn hình từng màn sau khi đợi cold launch ổn định, kiểm tra system bars / notch / Home Indicator, orientation biểu đồ, Light/Dark Mode, Dynamic Type và Reduce Motion.
+     - **Web:** Kiểm tra render thực tế trên desktop, tablet, mobile breakpoints.
+  4. **Impeccable Polish & Store/Release Compliance:** Chạy `/impeccable audit`, `/impeccable harden`, `/impeccable polish` (tôn trọng **Tầng 2: Committed Visual World**) và kiểm tra tuân thủ phát hành (`app-store-compliance` đối với mobile store).
 
 ---
 
@@ -97,16 +108,16 @@ flowchart LR
 |---|---|---|---|
 | **1. Yêu cầu** | `/speckit-constitution`, `/speckit-specify` | `constitution.md`, `spec.md` | User Stories, Edge Cases & ràng buộc bất biến rõ ràng |
 | **2. Phân tích** | `/speckit-clarify`, `codebase-memory-mcp`, `/speckit-plan`, `/speckit-tasks` | `plan.md`, `data-model.md`, `contracts/`, `tasks.md` | `/speckit-analyze` & checklist nhất quán, không còn mơ hồ |
-| **3. Design** | `app-design-pipeline`, `impeccable`, `motion-design` | `DESIGN.md` (kèm Component Anatomy), `PRODUCT.md`, Prototype HTML/Stitch/SwiftUI | **6-Point Visual Parity Gate** đạt `read_file` side-by-side |
-| **4. Code** | `clean-arch-coding`, `opus-coding-workflow`, `hoh-workflow` | `Domain` + `Data` + `Presentation` + `DI` + `Util/<Feature>Constants` | Đúng ranh giới 3 lớp, không hardcode magic constant, đạt lint |
-| **5. Test & Release** | `XCTest`/`flutter test`, `xcodebuild`, `simctl`/`devicectl`, `app-store-compliance` | Log test exit code `0`, ảnh Simulator/Device, bản cài thiết bị thật | Pass Unit Test + Build + Visual/Device Check + Compliance |
+| **3. Design & UI System** | `app-design-pipeline`, `impeccable`, `motion-design` | `DESIGN.md` (5-Axis Anatomy), `PRODUCT.md`, **Project UI Design System**, Prototype | Styleguide approved + **6-Point Visual Parity Gate** đạt `read_file` |
+| **4. Code** | `clean-arch-coding`, `opus-coding-workflow`, `hoh-workflow` | `Domain` + `Data` + `Presentation` (dùng UI Kit Bước 4) + `DI` + `Util/` | Đúng ranh giới 3 lớp, không magic constant, pass lint |
+| **5. Test & Release** | Unit Test, Static Lint, `simctl`/`devicectl`/Browser, Compliance | Log test exit code `0`, ảnh render thật, bản cài thiết bị | Pass Unit Test + Build + Visual/Device Check + Compliance |
 
 ---
 
-## Anti-Drift Checklist (Các lỗi thực tế cần tránh lặp lại)
+## Anti-Drift Checklist (Nguyên tắc Chống Lệch Phổ quát)
 
-- **Không** gửi mô tả ngắn chỉ có mã màu cho Stitch MCP thuần text rồi kỳ vọng giữ được tai thư mục, nút `%` nổi hay viền 3D.
-- **Không** hardcode `roundness: "ROUND_TWELVE"` hay `modelId: "GEMINI_3_5_FLASH_LITE"` khi sinh UI qua Stitch MCP.
-- **Không** để bước polish `impeccable` ép `Max 12pt Cap` làm mất hình học đặc trưng của thiết kế Dribbble đã duyệt.
-- **Không** gán nhầm selector CSS `<svg>` rộng (khiến icon nhỏ bên trong bị phóng đại đè lên số liệu biểu đồ) và luôn kiểm tra chiều xoay cung tròn (`clockwise` trong SwiftUI).
-- **Không** bỏ qua ảnh chụp màn hình thật khi nghiệm thu UI — phải kiểm tra độ hở Dynamic Island / Status Bar / Tab Bar trên từng màn.
+- **Không** code màn hình tính năng rời rạc trước khi trích xuất `DESIGN.md` và khóa **Project UI Design System** (Tokens + Component Kit).
+- **Không** đoán màu bằng mắt hoặc gửi mô tả ngắn chỉ có màu cho AI UI generator thuần text — phải đo pixel và đặc tả đủ 5 trục Component Anatomy.
+- **Không** hardcode bán kính bo góc hay model generator yếu khi sinh UI bằng AI tool.
+- **Không** để các rule tối giản/craft mặc định ghi đè lên hình học, bo góc hay vật liệu bề mặt đã cam kết của North Star Reference.
+- **Không** duyệt Design System, Prototype hay bản Build khi chưa soi ảnh render thực tế bằng `read_file` (kiểm tra SVG selector, chiều cung/biểu đồ, vùng an toàn hệ thống và responsive breakpoints).

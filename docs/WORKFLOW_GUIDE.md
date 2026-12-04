@@ -13,11 +13,13 @@ flowchart TD
     S1 --> S2["3. speckit-clarify / speckit-converge<br/>(Làm rõ & chốt edge cases)"]
     S2 --> D0{"Đã có DESIGN.md<br/>ở root dự án?"}
 
-    D0 -- "Chưa (Mode A: Lần đầu)" --> DA["4A. app-design-pipeline (6 bước)<br/>Spec ➔ Dribbble ➔ Component Anatomy ➔ 8 Gates ➔ HTML/Stitch"]
-    D0 -- "Có rồi (Mode B: Fast Path)" --> DB["4B. app-design-pipeline (Rút gọn)<br/>Screen Budget ➔ 8 Gates ➔ Parity Gate"]
+    D0 -- "Chưa (Mode A: Lần đầu)" --> DA["4A. app-design-pipeline (7 bước)<br/>Spec ➔ Reference ➔ Anatomy ➔ Project UI Design System ➔ Prototype"]
+    D0 -- "Có rồi (Mode B: Fast Path)" --> DB["4B. app-design-pipeline (Rút gọn)<br/>Screen Budget ➔ UI Kit ➔ Parity Gate"]
+    D0 -- "Có sẵn Figma / DS (Mode C)" --> DC["4C. app-design-pipeline (Import)<br/>Import Tokens ➔ Audit UI Kit ➔ Parity Gate"]
 
     DA --> P1["5. speckit-plan<br/>(Lập plan.md từ spec.md + DESIGN.md)"]
     DB --> P1
+    DC --> P1
 
     P1 --> P2["6. speckit-tasks + speckit-analyze<br/>(Chia task & kiểm tra chéo)"]
     P2 --> I1["7. speckit-implement<br/>(opus-coding-workflow + clean-arch-coding)"]
@@ -29,7 +31,7 @@ flowchart TD
 | Giai đoạn | Skill / Rule tham gia | Đầu vào (Input) | Đầu ra (Artifact) | Cổng kiểm soát (Gate) |
 |---|---|---|---|---|
 | **1. Spec** | `speckit-constitution`, `speckit-specify`, `speckit-clarify`, `speckit-converge`, `speckit-checklist` | Mô tả ý tưởng tự nhiên | `.specify/memory/constitution.md`, `specs/<feature>/spec.md` | Spec không còn `[NEEDS CLARIFICATION]`, chốt edge cases |
-| **2. Design** | `app-design-pipeline`, `ui-ux-pro-max`, `mobile-design`, `stitch-ui-design`, `motion-design` | `spec.md` (hoặc `UI_SPEC_REQUIREMENTS.md`) | `DESIGN.md` (Component Anatomy + Motion Identity), `PRODUCT.md`, Prototype HTML/Stitch | Đạt đủ **8 Quality Gates (North Star Geometry Precedence)** & **6-Point Visual Parity Gate** |
+| **2. Design & UI System** | `app-design-pipeline`, `ui-ux-pro-max`, `mobile-design`, `stitch-ui-design`, `motion-design` | `spec.md` (hoặc `UI_SPEC_REQUIREMENTS.md`) | `DESIGN.md` (5-Axis Anatomy), `PRODUCT.md`, **Project UI Design System**, Prototype | Styleguide approved, **3-Tier Precedence** & **6-Point Visual Parity Gate** |
 | **3. Plan** | `speckit-plan`, `speckit-tasks`, `speckit-analyze` | `spec.md` + `DESIGN.md` + `constitution.md` | `plan.md`, `tasks.md`, `contracts/` | Nhất quán 100% giữa Spec, Design và Clean Architecture |
 | **4. Code** | `rules/AGENTS.md`, `opus-coding-workflow`, `clean-arch-coding`, `hoh-workflow` | `plan.md`, `tasks.md`, Stitch screens | Code theo 3 tầng (`Domain -> Data -> DI -> Presentation`) + `Util/` constants | Không rò rỉ logic vào UI, không DTO 1-1, không magic number |
 | **5. Verify** | `opus-coding-workflow` (hoặc `hoh-workflow` QA) | Code + Unit Tests | Log `flutter test` / `xcodebuild` / `./gradlew` exit code `0` | Pass 100% build, lint, headless `UseCase` test & real device |
@@ -69,9 +71,10 @@ Các skill này dựa trên GitHub **Spec-Kit** (yêu cầu project đã khởi 
 ---
 
 ### C. Nhóm UI/UX Design Pipeline (`app-design-pipeline` + 3 Design Skills)
-- **`app-design-pipeline` (Nhạc trưởng thiết kế):** Quy trình 6 bước biến `spec.md` thành UI hiện đại, zero-clutter trước khi viết code UI:
-  - **Mode A (Dự án mới / chưa có `DESIGN.md`):** Chạy đủ 6 bước (Screen Budget → Tìm & chọn Dribbble Reference → Trích xuất `DESIGN.md` → Áp dụng 6 Quality Gates → Sinh màn hình trên Stitch MCP → Bàn giao code).
-  - **Mode B (Tính năng mới / đã có `DESIGN.md`):** Nhảy qua bước Dribbble & tạo `DESIGN.md`, dùng thẳng `stitch_project_id` và `stitch_design_system` đã khóa để sinh màn hình mới nhất quán 100%.
+- **`app-design-pipeline` (Nhạc trưởng thiết kế):** Quy trình 7 bước phổ quát cho mọi loại app (Mobile/Web) biến `spec.md` + Visual Reference thành **Project UI Design System** và Prototype trước khi viết code màn hình:
+  - **Mode A (Dự án mới / chưa có `DESIGN.md`):** Chạy đủ 7 bước (Screen Budget → Chọn Visual Reference → Phân tích định lượng & 5 Trục Anatomy → **Xây dựng Project UI Design System** → 3-Tier Quality Precedence → Prototype & 6-Point Parity Gate → Handoff).
+  - **Mode B (Tính năng mới / đã có `DESIGN.md` + Design System):** Nhảy qua bước tìm mẫu & dựng UI Kit, dùng lại thẳng Tokens & Components đã khóa.
+  - **Mode C (Đã có Figma / Design System nội bộ):** Import tokens vào `DESIGN.md`, kiểm chuẩn và chuyển thẳng sang Prototype/Handoff.
 - **`ui-ux-pro-max`:** Cung cấp thư viện tra cứu style, bảng màu, font pairing, UX guidelines và stack hints (`swiftui`, `flutter`, `react-native`...).
 - **`mobile-design`:** Bộ chuẩn thiết kế riêng cho iOS/Android (touch target `>= 44×44pt`, thumb zone, bottom sheet vs modal, native tab bar).
 - **`stitch-ui-design`:** Kỹ thuật viết prompt chuẩn xác cho **Google Stitch MCP** (`generate_screen_from_text`, `edit_screens`, `create_design_system`).
@@ -113,13 +116,16 @@ Sau khi chốt `spec.md`, chạy thiết kế **trước khi lập `plan.md` và
 
 Agent sẽ tự kiểm tra root dự án:
 - **Nếu chưa có `DESIGN.md` (Mode A):**
-  1. Agent rút gọn `spec.md` thành **Screen Budget** (phân tách Tab chính vs Modal room, 1 Hero block mỗi màn).
-  2. Agent tìm 3–5 link Dribbble phù hợp (hoặc nhận ảnh mẫu từ bạn) và **dừng lại chờ bạn chọn 1 mẫu ưng ý**.
-  3. Agent lấy mẫu hex bằng Python `PIL` và tạo `DESIGN.md` (kèm **Component Anatomy Spec 5 phần** + Motion Identity) + `PRODUCT.md`.
-  4. Agent áp dụng **8 Design Quality Gates** kèm **North Star Geometry Precedence** (cấm `impeccable` tự ý ghi đè bo góc/notch/chiều sâu của ảnh mẫu).
-  5. Agent dựng prototype qua **Path 5A (HTML/CSS/SVG + Headless Chrome)** hoặc **Path 5B (Stitch `GEMINI_3_8_FLASH` / Seed Web)** và đối chiếu **6-Point Visual Parity Gate** trước khi trình bạn duyệt.
-- **Nếu đã có `DESIGN.md` (Mode B Fast Path):**
-  - Agent bỏ qua bước tìm Dribbble & tạo `DESIGN.md`, dùng luôn `stitch_project_id` và `stitch_design_system` đã khóa để sinh màn hình mới cho tính năng này.
+  1. Agent rút gọn `spec.md` thành **Screen Budget** theo App Archetype & Form Factor (Mobile / Tablet / Web / Immersive).
+  2. Agent tìm 3–5 hướng Visual Reference (Dribbble/Mobbin/Behance hoặc nhận ảnh mẫu từ bạn) và **chờ bạn chọn 1 North Star Reference**.
+  3. Agent lấy mẫu màu định lượng (`PIL`) và tạo `DESIGN.md` (kèm **5 Trục Component Anatomy** + Motion Identity) + `PRODUCT.md`.
+  4. Agent **xây dựng Project UI Design System** (Design Tokens + Reusable Component Library + Styleguide Preview) và trình bạn duyệt **1 lần** trước khi ghép màn hình.
+  5. Agent áp dụng **3-Tier Quality Precedence** (Tier 1 Accessibility Floor, Tier 2 Committed Visual World không bị ghi đè, Tier 3 Craft Heuristics).
+  6. Agent dựng prototype qua **Path 6A (HTML/CSS/SVG + Headless Browser)**, **Path 6B (Stitch `GEMINI_3_8_FLASH` / Seed Web)** hoặc **Path 6C (Figma/Native)** và đối chiếu **6-Point Visual Parity Gate** trước khi trình bạn duyệt.
+- **Nếu đã có `DESIGN.md` & Design System (Mode B Fast Path):**
+  - Agent bỏ qua bước tìm mẫu & dựng lại UI Kit, dùng luôn Tokens/Components (và `stitch_design_system` nếu dùng Stitch) để thiết kế màn mới.
+- **Nếu đã có sẵn Figma / Design System nội bộ (Mode C):**
+  - Agent nạp tokens/components vào `DESIGN.md` + `PRODUCT.md` rồi đi thẳng vào bước kiểm chuẩn & prototype.
 
 ---
 

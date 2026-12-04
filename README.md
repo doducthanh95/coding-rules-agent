@@ -4,24 +4,24 @@ Bộ **Spec-Driven Development (SDD)**, **App UI/UX Design Pipeline**, **Clean A
 
 ---
 
-## 0. Quy trình Phát triển Phần mềm End-to-End (Yêu cầu → Phân tích → Design → Code → Test)
+## 0. Quy trình Phát triển Phần mềm End-to-End (Yêu cầu → Phân tích → Design & UI System → Code → Test)
 
 ```mermaid
 flowchart LR
     S0["speckit-constitution<br/>(Nguyên tắc dự án)"] --> S1["speckit-specify<br/>(spec.md)"]
     S1 --> S2["speckit-clarify / converge<br/>(Chốt edge cases + Graph)"]
-    S2 --> D1{"DESIGN.md<br/>đã tồn tại?"}
-    D1 -- "Chưa (Mode A)" --> D2["app-design-pipeline<br/>Dribbble ➔ Component Anatomy ➔ 8 Gates ➔ HTML/Stitch"]
-    D1 -- "Có rồi (Mode B Fast Path)" --> D3["app-design-pipeline<br/>Screen Budget ➔ 8 Gates ➔ Parity Gate"]
-    D2 --> P1["speckit-plan + tasks<br/>(Contract + DESIGN.md)"]
+    S2 --> D1{"DESIGN.md &<br/>UI System?"}
+    D1 -- "Mode A (Mới)" --> D2["app-design-pipeline<br/>Reference ➔ Anatomy ➔ Project UI Design System ➔ Prototype"]
+    D1 -- "Mode B/C (Có sẵn)" --> D3["app-design-pipeline<br/>Screen Budget ➔ UI Kit ➔ Parity Gate"]
+    D2 --> P1["speckit-plan + tasks<br/>(Contract + DESIGN.md + UI Kit)"]
     D3 --> P1
     P1 --> C1["speckit-implement<br/>(opus-coding-workflow + clean-arch-coding)"]
-    C1 --> V1["Verify<br/>(Unit Test + Lint + Real Device + Compliance)"]
+    C1 --> V1["Verify<br/>(Unit Test + Lint + Real Device/Web + Compliance)"]
 ```
 
 - **Yêu cầu & Phân tích (`speckit-*` + `codebase-memory-mcp`):** Chuẩn hoá yêu cầu thành `spec.md`, làm rõ edge cases và khảo sát đồ thị mã nguồn trước khi thiết kế hay viết code.
-- **Design (`app-design-pipeline`):** Lấy mẫu màu định lượng (`PIL`), viết **Component Anatomy Spec 5 phần**, giữ nguyên hình học North Star (**North Star Geometry Precedence**), dựng prototype qua **Path 5A (HTML/CSS/SVG)** hoặc **Path 5B (Stitch `GEMINI_3_8_FLASH`)** và kiểm duyệt **6-Point Visual Parity Gate** trước khi lập trình.
-- **Code (`clean-arch-coding` + `opus-coding-workflow`):** Code từ trong ra ngoài (`Domain -> Data -> DI -> Presentation`), tuân thủ `UseCase <-> Presentation` hard boundary, `Util/` constants, và verify bằng lệnh build/test thật (kích hoạt `hoh-workflow` khi cần phân quyền Planner -> Dev -> QA).
+- **Design & Project UI Design System (`app-design-pipeline`):** Lấy mẫu màu định lượng (`PIL`), phân tích **5 Trục Component Anatomy**, xây dựng **Project UI Design System (Tokens + Reusable Components + Styleguide)** trước khi dựng màn hình, bảo vệ hình học North Star bằng **3-Tier Precedence**, và kiểm duyệt qua **6-Point Visual Parity Gate**.
+- **Code (`clean-arch-coding` + `opus-coding-workflow`):** Code từ trong ra ngoài (`Domain -> Data -> DI -> Presentation` lắp ghép từ Design System), tuân thủ `UseCase <-> Presentation` hard boundary, `Util/` constants, và verify bằng lệnh build/test thật (kích hoạt `hoh-workflow` khi cần phân quyền Planner -> Dev -> QA).
 
 > 📖 **Tóm tắt E2E 5 giai đoạn & Exit Gates:** [`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md)  
 > 🧭 **Hướng dẫn chi tiết & Prompt mẫu từng bước:** [`docs/WORKFLOW_GUIDE.md`](docs/WORKFLOW_GUIDE.md)
@@ -187,7 +187,7 @@ coding-rules-agent/
     ├── speckit-checklist/                   # Sinh checklist kiểm thử/review theo domain
     ├── speckit-implement/                   # Thực thi toàn bộ tasks theo plan
     ├── # ── UI/UX Design Pipeline ──
-    ├── app-design-pipeline/                 # Quy trình Design (Dribbble -> Component Anatomy -> 8 Gates -> Parity Gate)
+    ├── app-design-pipeline/                 # Quy trình 7 bước: Reference -> Anatomy -> Project UI Design System -> Parity Gate
     ├── ui-ux-pro-max/                       # Thư viện style, color palette, typography & UX audit
     ├── mobile-design/                       # Chuẩn thiết kế mobile iOS/Android & touch psychology
     ├── stitch-ui-design/                    # Hướng dẫn viết prompt chuẩn cho Google Stitch MCP
