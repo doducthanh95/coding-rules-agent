@@ -69,8 +69,8 @@ You MUST:
 - **Reference Precedence & Theme Parity:** Anti-slop/craft rules lock accessibility, contrast, and UI states, but **never override** the signature geometry of the chosen North Star Reference. Verify every surface (including hero banners) across both Light and Dark modes.
 - **If `DESIGN.md` does NOT exist (New App):**
   1. Run `app-design-pipeline` Steps 1–4: search `site:dribbble.com` (or accept user reference), present **3–5 distinct visual directions**, wait for user to pick **1 North Star Reference**.
-  2. Measure tokens quantitatively into `DESIGN.md` & `PRODUCT.md`.
-  3. Build/verify prototype before production implementation.
+  2. Sample tokens quantitatively (`PIL`) and author a complete Design System doc (`DESIGN_SYSTEM.md` + `design-tokens.json`) following `references/figma-design-system-template.md`. **Mandatory Extrapolation & 9/9 Coverage Gate:** tag every component `[Extracted]` or `[Extrapolated]`, cover all 9 component groups (including `Popups` Error/Success/Warning, `Confirm Modal`, `Bottom Sheet`, `4 Loading forms` including `Full-Screen Loading`, `Shadow L1–L3`, `Border Colors`, `Dividers`, `Icon & Image Rules`, and `Animation & Motion System`).
+  3. Render and inspect **1 `Design System Overview` image** (all 9 groups + Light/Dark screens) before production implementation.
 - **If `DESIGN.md` ALREADY exists (New Feature):**
   1. Read `DESIGN.md` & `PRODUCT.md` first and reuse **100% of existing tokens, typography, radii, and component primitives** (never invent ad-hoc card/button styles).
   2. If the new feature introduces a novel screen archetype not covered by `DESIGN.md` (e.g., AR Camera, Charts, Onboarding), **ask the user** to pick an additional Dribbble reference for that screen and update `DESIGN.md` before coding.
