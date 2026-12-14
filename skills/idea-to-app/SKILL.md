@@ -18,8 +18,8 @@ Orchestrates your existing skills (`agent-reach`, `speckit-*`, `app-design-pipel
 ## Stage 0: Route by Entry Mode
 
 - **Mode A — New App from Scratch:** Run Gates 1 → 2 → 3 → 4 → 5.
-- **Mode B — New Feature on Existing App:** Skip Gate 1 (unless validating a new market pivot). Run **Gate 2** (Adversarial Spec) → **Gate 3** (if new infra/package needed) → **Gate 4 Mode B** (`DESIGN.md` inheritance) → **Gate 5** (Scoped Build & Run).
-- **Mode C — Bugfix / Small Change:** Skip Gates 1–4. Go straight to `opus-coding-workflow` + **Gate 5 (Blast-Radius Scoped Testing)**.
+- **Mode B — New Feature on Existing App:** Audit existing codebase first (via `codebase-memory-mcp` or search) to reuse existing logic and avoid conflicts. Skip Gate 1 (unless validating a new market pivot). Run **Gate 2** (Adversarial Spec) → **Gate 3** (if new infra/package needed) → **Gate 4 Mode B** (`DESIGN.md` inheritance) → **Gate 5** (Scoped Build & Run).
+- **Mode C — Bugfix / Small Change:** Skip Gates 1–4. Keep context minimal (inspect only affected symbols/files; do not load full spec/design docs). Go straight to `opus-coding-workflow` + **Gate 5 (Blast-Radius Scoped Testing)**.
 
 ---
 
@@ -32,7 +32,7 @@ Orchestrates your existing skills (`agent-reach`, `speckit-*`, `app-design-pipel
 
 ## Gate 2: Adversarial Spec Review (`Spec Kit`)
 
-Draft `spec.md` (via `speckit-specify` / `speckit-clarify` if used), then **STOP and switch hats to Senior Mobile Architect + QA/Security Reviewer**. Stress-test the spec and **require** these 4 non-functional sections in `spec.md` before asking for approval:
+Draft `spec.md` (via `speckit-specify` / `speckit-clarify` if used), then **STOP and switch hats to Senior Mobile Architect + QA/Security Reviewer**. Stress-test the spec and **require** these 5 non-functional sections in `spec.md` before asking for approval:
 
 1. **UX & Edge Cases:** Empty states, loading skeletons, retry/error states, offline fallback, one-handed reach, keyboard avoidance.
 2. **Security & Privacy:** Secret/API key placement (NEVER hardcode client-side secrets), App Check / rate limiting, encrypted local storage (`Keychain` / `EncryptedSharedPreferences`), minimal permissions.
@@ -42,6 +42,7 @@ Draft `spec.md` (via `speckit-specify` / `speckit-clarify` if used), then **STOP
    - Explicit lifecycle cleanup (`dispose()` for controllers, streams, camera/AR sessions).
    - Scoped state rebuilds (avoid top-level `setState` / full-screen rebuilds).
 4. **Cost & Scale Guardrails:** Per-user API/storage cost estimate, hard daily/tier usage caps, and what breaks at 10x–100x users.
+5. **Store Policy & Release Readiness:** Check platform guidelines upfront (no review gating, age/content rating aligned with ads/IAP, no dead/"Coming Soon" UI in release builds) and list any required external console setup separately.
 
 ---
 
@@ -63,6 +64,7 @@ You MUST:
 
 **HARD RULE:** Zero production UI code before visual direction is locked.
 
+- **Reference Precedence & Theme Parity:** Anti-slop/craft rules lock accessibility, contrast, and UI states, but **never override** the signature geometry of the chosen North Star Reference. Verify every surface (including hero banners) across both Light and Dark modes.
 - **If `DESIGN.md` does NOT exist (New App):**
   1. Run `app-design-pipeline` Steps 1–4: search `site:dribbble.com` (or accept user reference), present **3–5 distinct visual directions**, wait for user to pick **1 North Star Reference**.
   2. Measure tokens quantitatively into `DESIGN.md` & `PRODUCT.md`.
@@ -76,6 +78,8 @@ You MUST:
 ## Gate 5: Clean Implementation, Scoped Verification & Live Run
 
 Follow `opus-coding-workflow` and `clean-arch-coding` (3-layer `Presentation` / `Domain` / `Data`, explicit `Result/Outcome`, constants in `Util/`).
+
+- **Cohesion & UseCase Boundary:** Keep each UseCase/module single-responsibility; if it grows beyond ~150–200 lines or handles multiple independent concerns (e.g., preflight, deduplication, sync, cleanup), split it into smaller composable units.
 
 ### Blast-Radius Scoped Testing *(Anti-Token-Waste Protocol)*
 **HARD RULE:** Never run the entire repo's test suite or read unrelated test files during routine feature/bug work.
@@ -91,6 +95,7 @@ Follow `opus-coding-workflow` and `clean-arch-coding` (3-layer `Presentation` / 
 
 ### Completion Gate (Must Run on Device/Simulator)
 Do NOT mark the task complete until you have directly observed:
-1. Static analysis passes cleanly (`dart analyze` / `xcodebuild build`).
-2. Scoped unit tests (especially UseCases) pass after the final edit.
-3. App builds and launches cleanly on Simulator / Emulator / connected device (`flutter run`, `xcodebuild`, or `android` CLI) with the new flow verified.
+1. **Static Analysis & Runtime-Config Parity:** Static analysis passes cleanly (`dart analyze` / `xcodebuild build`). Any runtime permission, SDK, or monetization change is cross-checked against manifest/plist/entitlements/env configs.
+2. **Scoped Tests & Spec/State Sync:** Scoped unit tests (especially UseCases) pass after the final edit. `git diff` matches `spec.md` acceptance criteria, and shared state updates are verified across dependent screens/tabs.
+3. **Device Priority & Verification Honesty:** If a physical device is connected, build and run on it first (never silently fall back to a simulator). Distinguish **Build/Unit Test Pass** from **UI Interaction Verification** — never claim a UI flow is verified unless UI automation (`XCUITest` / `Maestro`) actually ran it, or explicitly provide a concise manual test checklist for the user.
+4. **External & Git Hand-off:** List any required external console actions separately. If `git push` is blocked by sandbox/network restrictions, leave a clean local commit/rebase and hand off the exact push command.
