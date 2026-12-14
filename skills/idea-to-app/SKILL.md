@@ -13,6 +13,8 @@ Orchestrates your existing skills (`agent-reach`, `speckit-*`, `app-design-pipel
 
 **Do NOT duplicate internal rules of sub-skills.** Invoke and follow each referenced skill at its stage while enforcing the **5 Hard Gates** below.
 
+> **Interactive One-by-One Questioning Rule:** Whenever clarifying requirements or waiting for a decision (Gates 2–3), **never** dump a wall of multiple text questions at once. Ask **1 question per turn** using the interactive multiple-choice tool (`ask_question`) with the `(Recommended)` option first and built-in `Other` free-text input, so each answer shapes or skips the next question (fall back to plain text only if the host lacks interactive UI).
+
 ---
 
 ## Stage 0: Route by Entry Mode
