@@ -54,6 +54,14 @@ Never mix types, folder names, or idioms from the other two platforms.
    - Extract feature-scoped constants into a dedicated constants container (`<Feature>Constants` — `enum` in Swift, `object` in Kotlin, `abstract class` in Dart) inside that feature's `Util/` (`util/` on Android/Flutter) folder; place cross-feature constants in `App/Util/` or shared `utils/` / `core/util/`.
    - **Mandatory documentation:** Every important constant (RAM/context/token budgets, audio/DSP tuning, grading thresholds, algorithm coefficients, timeouts/quotas) MUST include a clear doc comment (`///` or `/** ... */`) explaining its purpose, unit, and rationale/impact.
    - Pure mathematical identities (`0`, `1`), standard protocol ranges (`200..<300`), and one-off local UI layout metrics may remain inline unless shared as design tokens.
+8. **UI Performance, Memory & Resource Lifecycle:**
+   - Never run heavy I/O, parsing, or media processing on the UI thread; use lazy list containers with downsampled/cached media.
+   - Isolate heavy visual effects (blur, custom canvas, complex animations) into dedicated subviews—never render them dynamically inside scrolling list items.
+   - Explicitly release long-lived resources (controllers, streams, sessions, temporary files) via `dispose` / `defer` / `try-finally`; bound batch concurrency and memory budgets via constants in `Util/`.
+9. **Semantic Theme & Dual-Mode Contrast:**
+   - Never hardcode colors, borders, or opacities for a single appearance; reference semantic theme tokens and verify contrast/readability in both Light and Dark modes.
+10. **File Size & Decomposition Cap:**
+   - Keep UI, Theme, and Helper files focused and concise; split any file exceeding ~250–300 lines into well-named subcomponents to preserve maintainability and keep AI context lean.
 
 ---
 
